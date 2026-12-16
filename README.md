@@ -2,7 +2,7 @@
 
 ## Upstream URL
 
-https://github.com/apple-oss-distributions/OpenSSH/tree/OpenSSH-240.40.1
+https://github.com/apple-oss-distributions/OpenSSH/tree/OpenSSH-354.120.2
 
 ## Updating Source
 
