@@ -1,7 +1,7 @@
 SSH-KEYSIGN(8)              System Manager's Manual             SSH-KEYSIGN(8)
 
 NAME
-     ssh-keysign M-bM-^@M-^S ssh helper program for host-based authentication
+     ssh-keysign M-bM-^@M-^S OpenSSH helper for host-based authentication
 
 SYNOPSIS
      ssh-keysign
@@ -22,7 +22,6 @@ FILES
      /etc/ssh/ssh_config
              Controls whether ssh-keysign is enabled.
 
-     /etc/ssh/ssh_host_dsa_key
      /etc/ssh/ssh_host_ecdsa_key
      /etc/ssh/ssh_host_ed25519_key
      /etc/ssh/ssh_host_rsa_key
@@ -32,11 +31,10 @@ FILES
              are readable only by root, ssh-keysign must be set-uid root if
              host-based authentication is used.
 
-     /etc/ssh/ssh_host_dsa_key-cert.pub
      /etc/ssh/ssh_host_ecdsa_key-cert.pub
      /etc/ssh/ssh_host_ed25519_key-cert.pub
      /etc/ssh/ssh_host_rsa_key-cert.pub
-             If these files exist they are assumed to contain public
+             If these files exist, they are assumed to contain public
              certificate information corresponding with the private keys
              above.
 
@@ -49,4 +47,4 @@ HISTORY
 AUTHORS
      Markus Friedl <markus@openbsd.org>
 
-OpenBSD 6.6                    February 17, 2016                   OpenBSD 6.6
+OpenBSD 7.7                      June 17, 2024                     OpenBSD 7.7

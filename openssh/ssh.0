@@ -1,16 +1,17 @@
 SSH(1)                      General Commands Manual                     SSH(1)
 
 NAME
-     ssh M-bM-^@M-^S OpenSSH SSH client (remote login program)
+     ssh M-bM-^@M-^S OpenSSH remote login client
 
 SYNOPSIS
      ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface] [-b bind_address]
          [-c cipher_spec] [-D [bind_address:]port] [-E log_file]
          [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]
          [-J destination] [-L address] [-l login_name] [-m mac_spec]
-         [-O ctl_cmd] [-o option] [-p port] [-Q query_option] [-R address]
+         [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]
          [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]] destination
-         [command]
+         [command [argument ...]]
+     ssh [-Q query_option]
 
 DESCRIPTION
      ssh (SSH client) is a program for logging into a remote machine and for
@@ -21,11 +22,14 @@ DESCRIPTION
 
      ssh connects and logs into the specified destination, which may be
      specified as either [user@]hostname or a URI of the form
-     ssh://[user@]hostname[:port].  The user must prove his/her identity to
-     the remote machine using one of several methods (see below).
+     ssh://[user@]hostname[:port].  The user must prove their identity to the
+     remote machine using one of several methods (see below).
 
-     If a command is specified, it is executed on the remote host instead of a
-     login shell.
+     If a command is specified, it will be executed on the remote host instead
+     of a login shell.  A complete command line may be specified as command,
+     or it may have additional arguments.  If supplied, the arguments will be
+     appended to the command, separated by spaces, before it is sent to the
+     server to be executed.
 
      The options are as follows:
 
@@ -33,9 +37,9 @@ DESCRIPTION
 
      -6      Forces ssh to use IPv6 addresses only.
 
-     -A      Enables forwarding of the authentication agent connection.  This
-             can also be specified on a per-host basis in a configuration
-             file.
+     -A      Enables forwarding of connections from an authentication agent
+             such as ssh-agent(1).  This can also be specified on a per-host
+             basis in a configuration file.
 
              Agent forwarding should be enabled with caution.  Users with the
              ability to bypass file permissions on the remote host (for the
@@ -43,7 +47,8 @@ DESCRIPTION
              the forwarded connection.  An attacker cannot obtain key material
              from the agent, however they can perform operations on the keys
              that enable them to authenticate using the identities loaded into
-             the agent.
+             the agent.  A safer alternative may be to use a jump host (see
+             -J).
 
      -a      Disables forwarding of the authentication agent connection.
 
@@ -63,7 +68,7 @@ DESCRIPTION
              gzip(1).  Compression is desirable on modem lines and other slow
              connections, but will only slow down things on fast networks.
              The default value can be set on a host-by-host basis in the
-             configuration files; see the Compression option.
+             configuration files; see the Compression option in ssh_config(5).
 
      -c cipher_spec
              Selects the cipher specification for encrypting the session.
@@ -108,7 +113,8 @@ DESCRIPTION
              Specifies an alternative per-user configuration file.  If a
              configuration file is given on the command line, the system-wide
              configuration file (/etc/ssh/ssh_config) will be ignored.  The
-             default for the per-user configuration file is ~/.ssh/config.
+             default for the per-user configuration file is ~/.ssh/config.  If
+             set to M-bM-^@M-^\noneM-bM-^@M-^], no configuration files will be read.
 
      -f      Requests ssh to go to background just before command execution.
              This is useful if ssh is going to ask for passwords or
@@ -119,7 +125,8 @@ DESCRIPTION
              If the ExitOnForwardFailure configuration option is set to M-bM-^@M-^\yesM-bM-^@M-^],
              then a client started with -f will wait for all remote port
              forwards to be successfully established before placing itself in
-             the background.
+             the background.  Refer to the description of
+             ForkAfterAuthentication in ssh_config(5) for details.
 
      -G      Causes ssh to print its configuration after evaluating Host and
              Match blocks and exit.
@@ -134,9 +141,12 @@ DESCRIPTION
 
      -i identity_file
              Selects a file from which the identity (private key) for public
-             key authentication is read.  The default is ~/.ssh/id_dsa,
-             ~/.ssh/id_ecdsa, ~/.ssh/id_ed25519 and ~/.ssh/id_rsa.  Identity
-             files may also be specified on a per-host basis in the
+             key authentication is read.  You can also specify a public key
+             file to use the corresponding private key that is loaded in
+             ssh-agent(1) when the private key file is not present locally.
+             The default is ~/.ssh/id_rsa, ~/.ssh/id_ecdsa,
+             ~/.ssh/id_ecdsa_sk, ~/.ssh/id_ed25519 and ~/.ssh/id_ed25519_sk.
+             Identity files may also be specified on a per-host basis in the
              configuration file.  It is possible to have multiple -i options
              (and multiple identities specified in configuration files).  If
              no certificates have been explicitly specified by the
@@ -145,15 +155,16 @@ DESCRIPTION
              identity filenames.
 
      -J destination
-             Connect to the target host by first making a ssh connection to
+             Connect to the target host by first making an ssh connection to
              the jump host described by destination and then establishing a
              TCP forwarding to the ultimate destination from there.  Multiple
-             jump hops may be specified separated by comma characters.  This
-             is a shortcut to specify a ProxyJump configuration directive.
-             Note that configuration directives supplied on the command-line
-             generally apply to the destination host and not any specified
-             jump hosts.  Use ~/.ssh/config to specify configuration for jump
-             hosts.
+             jump hops may be specified separated by comma characters.  IPv6
+             addresses can be specified by enclosing the address in square
+             brackets.  This is a shortcut to specify a ProxyJump
+             configuration directive.  Note that configuration directives
+             supplied on the command-line generally apply to the destination
+             host and not any specified jump hosts.  Use ~/.ssh/config to
+             specify configuration for jump hosts.
 
      -K      Enables GSSAPI-based authentication and forwarding (delegation)
              of GSSAPI credentials to the server.
@@ -200,10 +211,11 @@ DESCRIPTION
      -m mac_spec
              A comma-separated list of MAC (message authentication code)
              algorithms, specified in order of preference.  See the MACs
-             keyword for more information.
+             keyword in ssh_config(5) for more information.
 
      -N      Do not execute a remote command.  This is useful for just
-             forwarding ports.
+             forwarding ports.  Refer to the description of SessionType in
+             ssh_config(5) for details.
 
      -n      Redirects stdin from /dev/null (actually, prevents reading from
              stdin).  This must be used when ssh is run in the background.  A
@@ -213,7 +225,8 @@ DESCRIPTION
              be automatically forwarded over an encrypted channel.  The ssh
              program will be put in the background.  (This does not work if
              ssh needs to ask for a password or passphrase; see also the -f
-             option.)
+             option.)  Refer to the description of StdinNull in ssh_config(5)
+             for details.
 
      -O ctl_cmd
              Control an active connection multiplexing master process.  When
@@ -221,7 +234,8 @@ DESCRIPTION
              and passed to the master process.  Valid commands are: M-bM-^@M-^\checkM-bM-^@M-^]
              (check that the master process is running), M-bM-^@M-^\forwardM-bM-^@M-^] (request
              forwardings without command execution), M-bM-^@M-^\cancelM-bM-^@M-^] (cancel
-             forwardings), M-bM-^@M-^\exitM-bM-^@M-^] (request the master to exit), and M-bM-^@M-^\stopM-bM-^@M-^]
+             forwardings), M-bM-^@M-^\proxyM-bM-^@M-^] (connect to a running multiplexing master
+             in proxy mode), M-bM-^@M-^\exitM-bM-^@M-^] (request the master to exit), and M-bM-^@M-^\stopM-bM-^@M-^]
              (request the master to stop accepting further multiplexing
              requests).
 
@@ -236,78 +250,94 @@ DESCRIPTION
                    AddressFamily
                    BatchMode
                    BindAddress
+                   BindInterface
+                   CASignatureAlgorithms
                    CanonicalDomains
                    CanonicalizeFallbackLocal
                    CanonicalizeHostname
                    CanonicalizeMaxDots
                    CanonicalizePermittedCNAMEs
-                   CASignatureAlgorithms
                    CertificateFile
-                   ChallengeResponseAuthentication
+                   ChannelTimeout
                    CheckHostIP
                    Ciphers
                    ClearAllForwardings
                    Compression
-                   ConnectionAttempts
                    ConnectTimeout
+                   ConnectionAttempts
                    ControlMaster
                    ControlPath
                    ControlPersist
                    DynamicForward
+                   EnableEscapeCommandline
+                   EnableSSHKeysign
                    EscapeChar
                    ExitOnForwardFailure
                    FingerprintHash
+                   ForkAfterAuthentication
                    ForwardAgent
                    ForwardX11
                    ForwardX11Timeout
                    ForwardX11Trusted
-                   GatewayPorts
-                   GlobalKnownHostsFile
                    GSSAPIAuthentication
                    GSSAPIDelegateCredentials
+                   GatewayPorts
+                   GlobalKnownHostsFile
                    HashKnownHosts
                    Host
-                   HostbasedAuthentication
-                   HostbasedKeyTypes
                    HostKeyAlgorithms
                    HostKeyAlias
+                   HostbasedAcceptedAlgorithms
+                   HostbasedAuthentication
                    Hostname
+                   IPQoS
                    IdentitiesOnly
                    IdentityAgent
                    IdentityFile
-                   IPQoS
+                   IgnoreUnknown
+                   Include
                    KbdInteractiveAuthentication
                    KbdInteractiveDevices
                    KexAlgorithms
+                   KnownHostsCommand
                    LocalCommand
                    LocalForward
                    LogLevel
+                   LogVerbose
                    MACs
-                   Match
                    NoHostAuthenticationForLocalhost
                    NumberOfPasswordPrompts
+                   ObscureKeystrokeTiming
+                   PKCS11Provider
                    PasswordAuthentication
                    PermitLocalCommand
-                   PKCS11Provider
+                   PermitRemoteOpen
                    Port
                    PreferredAuthentications
                    ProxyCommand
                    ProxyJump
                    ProxyUseFdpass
-                   PubkeyAcceptedKeyTypes
+                   PubkeyAcceptedAlgorithms
                    PubkeyAuthentication
                    RekeyLimit
                    RemoteCommand
                    RemoteForward
                    RequestTTY
+                   RequiredRSASize
+                   RevokedHostKeys
+                   SecurityKeyProvider
                    SendEnv
-                   ServerAliveInterval
                    ServerAliveCountMax
+                   ServerAliveInterval
+                   SessionType
                    SetEnv
+                   StdinNull
                    StreamLocalBindMask
                    StreamLocalBindUnlink
                    StrictHostKeyChecking
+                   SyslogFacility
                    TCPKeepAlive
+                   Tag
                    Tunnel
                    TunnelDevice
                    UpdateHostKeys
@@ -317,20 +347,27 @@ DESCRIPTION
                    VisualHostKey
                    XAuthLocation
 
+     -P tag  Specify a tag name that may be used to select configuration in
+             ssh_config(5).  Refer to the Tag and Match keywords in
+             ssh_config(5) for more information.
      -p port
              Port to connect to on the remote host.  This can be specified on
              a per-host basis in the configuration file.
 
      -Q query_option
-             Queries ssh for the algorithms supported for the specified
-             version 2.  The available features are: cipher (supported
-             symmetric ciphers), cipher-auth (supported symmetric ciphers that
-             support authenticated encryption), help (supported query terms
-             for use with the -Q flag), mac (supported message integrity
-             codes), kex (key exchange algorithms), key (key types), key-cert
-             (certificate key types), key-plain (non-certificate key types),
-             protocol-version (supported SSH protocol versions), and sig
-             (supported signature algorithms).
+             Queries for the algorithms supported by one of the following
+             features: cipher (supported symmetric ciphers), cipher-auth
+             (supported symmetric ciphers that support authenticated
+             encryption), help (supported query terms for use with the -Q
+             flag), mac (supported message integrity codes), kex (key exchange
+             algorithms), key (key types), key-ca-sign (valid CA signature
+             algorithms for certificates), key-cert (certificate key types),
+             key-plain (non-certificate key types), key-sig (all key types and
+             signature algorithms), protocol-version (supported SSH protocol
+             versions), and sig (supported signature algorithms).
+             Alternatively, any keyword from ssh_config(5) or sshd_config(5)
+             that takes an algorithm list may be used as an alias for the
+             corresponding query_option.
 
      -q      Quiet mode.  Causes most warning and diagnostic messages to be
              suppressed.
@@ -369,7 +406,7 @@ DESCRIPTION
 
              If the port argument is M-bM-^@M-^X0M-bM-^@M-^Y, the listen port will be dynamically
              allocated on the server and reported to the client at run time.
-             When used together with -O forward the allocated port will be
+             When used together with -O forward, the allocated port will be
              printed to the standard output.
 
      -S ctl_path
@@ -381,7 +418,8 @@ DESCRIPTION
      -s      May be used to request invocation of a subsystem on the remote
              system.  Subsystems facilitate the use of SSH as a secure
              transport for other applications (e.g. sftp(1)).  The subsystem
-             is specified as the remote command.
+             is specified as the remote command.  Refer to the description of
+             SessionType in ssh_config(5) for details.
 
      -T      Disable pseudo-terminal allocation.
 
@@ -429,9 +467,9 @@ DESCRIPTION
              to perform activities such as keystroke monitoring.
 
              For this reason, X11 forwarding is subjected to X11 SECURITY
-             extension restrictions by default.  Please refer to the ssh -Y
-             option and the ForwardX11Trusted directive in ssh_config(5) for
-             more information.
+             extension restrictions by default.  Refer to the ssh -Y option
+             and the ForwardX11Trusted directive in ssh_config(5) for more
+             information.
 
      -x      Disables X11 forwarding.
 
@@ -450,23 +488,23 @@ AUTHENTICATION
 
      The methods available for authentication are: GSSAPI-based
      authentication, host-based authentication, public key authentication,
-     challenge-response authentication, and password authentication.
+     keyboard-interactive authentication, and password authentication.
      Authentication methods are tried in the order specified above, though
      PreferredAuthentications can be used to change the default order.
 
      Host-based authentication works as follows: If the machine the user logs
      in from is listed in /etc/hosts.equiv or /etc/shosts.equiv on the remote
-     machine, and the user names are the same on both sides, or if the files
-     ~/.rhosts or ~/.shosts exist in the user's home directory on the remote
-     machine and contain a line containing the name of the client machine and
-     the name of the user on that machine, the user is considered for login.
-     Additionally, the server must be able to verify the client's host key
-     (see the description of /etc/ssh/ssh_known_hosts and ~/.ssh/known_hosts,
-     below) for login to be permitted.  This authentication method closes
-     security holes due to IP spoofing, DNS spoofing, and routing spoofing.
-     [Note to the administrator: /etc/hosts.equiv, ~/.rhosts, and the
-     rlogin/rsh protocol in general, are inherently insecure and should be
-     disabled if security is desired.]
+     machine, the user is non-root and the user names are the same on both
+     sides, or if the files ~/.rhosts or ~/.shosts exist in the user's home
+     directory on the remote machine and contain a line containing the name of
+     the client machine and the name of the user on that machine, the user is
+     considered for login.  Additionally, the server must be able to verify
+     the client's host key (see the description of /etc/ssh/ssh_known_hosts
+     and ~/.ssh/known_hosts, below) for login to be permitted.  This
+     authentication method closes security holes due to IP spoofing, DNS
+     spoofing, and routing spoofing.  [Note to the administrator:
+     /etc/hosts.equiv, ~/.rhosts, and the rlogin/rsh protocol in general, are
+     inherently insecure and should be disabled if security is desired.]
 
      Public key authentication works as follows: The scheme is based on
      public-key cryptography, using cryptosystems where encryption and
@@ -475,8 +513,7 @@ AUTHENTICATION
      creates a public/private key pair for authentication purposes.  The
      server knows the public key, and only the user knows the private key.
      ssh implements public key authentication protocol automatically, using
-     one of the DSA, ECDSA, Ed25519 or RSA algorithms.  The HISTORY section of
-     ssl(8) contains a brief discussion of the DSA and RSA algorithms.
+     one of the ECDSA, Ed25519 or RSA algorithms.
 
      The file ~/.ssh/authorized_keys lists the public keys that are permitted
      for logging in.  When the user logs in, the ssh program tells the server
@@ -489,16 +526,19 @@ AUTHENTICATION
      different method.  These may be viewed by increasing the LogLevel to
      DEBUG or higher (e.g. by using the -v flag).
 
-     The user creates his/her key pair by running ssh-keygen(1).  This stores
-     the private key in ~/.ssh/id_dsa (DSA), ~/.ssh/id_ecdsa (ECDSA),
-     ~/.ssh/id_ed25519 (Ed25519), or ~/.ssh/id_rsa (RSA) and stores the public
-     key in ~/.ssh/id_dsa.pub (DSA), ~/.ssh/id_ecdsa.pub (ECDSA),
-     ~/.ssh/id_ed25519.pub (Ed25519), or ~/.ssh/id_rsa.pub (RSA) in the user's
-     home directory.  The user should then copy the public key to
-     ~/.ssh/authorized_keys in his/her home directory on the remote machine.
-     The authorized_keys file corresponds to the conventional ~/.rhosts file,
-     and has one key per line, though the lines can be very long.  After this,
-     the user can log in without giving the password.
+     The user creates their key pair by running ssh-keygen(1).  This stores
+     the private key in ~/.ssh/id_ecdsa (ECDSA), ~/.ssh/id_ecdsa_sk
+     (authenticator-hosted ECDSA), ~/.ssh/id_ed25519 (Ed25519),
+     ~/.ssh/id_ed25519_sk (authenticator-hosted Ed25519), or ~/.ssh/id_rsa
+     (RSA) and stores the public key in ~/.ssh/id_ecdsa.pub (ECDSA),
+     ~/.ssh/id_ecdsa_sk.pub (authenticator-hosted ECDSA),
+     ~/.ssh/id_ed25519.pub (Ed25519), ~/.ssh/id_ed25519_sk.pub (authenticator-
+     hosted Ed25519), or ~/.ssh/id_rsa.pub (RSA) in the user's home directory.
+     The user should then copy the public key to ~/.ssh/authorized_keys in
+     their home directory on the remote machine.  The authorized_keys file
+     corresponds to the conventional ~/.rhosts file, and has one key per line,
+     though the lines can be very long.  After this, the user can log in
+     without giving the password.
 
      A variation on public key authentication is available in the form of
      certificate authentication: instead of a set of public/private keys,
@@ -511,10 +551,10 @@ AUTHENTICATION
      may be with an authentication agent.  See ssh-agent(1) and (optionally)
      the AddKeysToAgent directive in ssh_config(5) for more information.
 
-     Challenge-response authentication works as follows: The server sends an
-     arbitrary "challenge" text, and prompts for a response.  Examples of
-     challenge-response authentication include BSD Authentication (see
-     login.conf(5)) and PAM (some non-OpenBSD systems).
+     Keyboard-interactive authentication works as follows: The server sends an
+     arbitrary "challenge" text and prompts for a response, possibly multiple
+     times.  Examples of keyboard-interactive authentication include BSD
+     Authentication (see login.conf(5)) and PAM (some non-OpenBSD systems).
 
      Finally, if other authentication methods fail, ssh prompts the user for a
      password.  The password is sent to the remote host for checking; however,
@@ -538,11 +578,11 @@ AUTHENTICATION
      normal shell as an interactive session.  All communication with the
      remote command or shell will be automatically encrypted.
 
-     If an interactive session is requested ssh by default will only request a
-     pseudo-terminal (pty) for interactive sessions when the client has one.
+     If an interactive session is requested, ssh by default will only request
+     a pseudo-terminal (pty) for interactive sessions when the client has one.
      The flags -T and -t can be used to override this behaviour.
 
-     If a pseudo-terminal has been allocated the user may use the escape
+     If a pseudo-terminal has been allocated, the user may use the escape
      characters noted below.
 
      If no pseudo-terminal has been allocated, the session is transparent and
@@ -778,6 +818,16 @@ ENVIRONMENT
                            redirect the input from /dev/null to make this
                            work.)
 
+     SSH_ASKPASS_REQUIRE   Allows further control over the use of an askpass
+                           program.  If this variable is set to M-bM-^@M-^\neverM-bM-^@M-^] then
+                           ssh will never attempt to use one.  If it is set to
+                           M-bM-^@M-^\preferM-bM-^@M-^], then ssh will prefer to use the askpass
+                           program instead of the TTY when requesting
+                           passwords.  Finally, if the variable is set to
+                           M-bM-^@M-^\forceM-bM-^@M-^], then the askpass program will be used for
+                           all passphrase input regardless of whether DISPLAY
+                           is set.
+
      SSH_AUTH_SOCK         Identifies the path of a UNIX-domain socket used to
                            communicate with the agent.
 
@@ -840,11 +890,11 @@ FILES
              for the user, and not accessible by others.
 
      ~/.ssh/authorized_keys
-             Lists the public keys (DSA, ECDSA, Ed25519, RSA) that can be used
-             for logging in as this user.  The format of this file is
-             described in the sshd(8) manual page.  This file is not highly
-             sensitive, but the recommended permissions are read/write for the
-             user, and not accessible by others.
+             Lists the public keys (ECDSA, Ed25519, RSA) that can be used for
+             logging in as this user.  The format of this file is described in
+             the sshd(8) manual page.  This file is not highly sensitive, but
+             the recommended permissions are read/write for the user, and not
+             accessible by others.
 
      ~/.ssh/config
              This is the per-user configuration file.  The file format and
@@ -856,9 +906,10 @@ FILES
              Contains additional definitions for environment variables; see
              ENVIRONMENT, above.
 
-     ~/.ssh/id_dsa
      ~/.ssh/id_ecdsa
+     ~/.ssh/id_ecdsa_sk
      ~/.ssh/id_ed25519
+     ~/.ssh/id_ed25519_sk
      ~/.ssh/id_rsa
              Contains the private key for authentication.  These files contain
              sensitive data and should be readable by the user but not
@@ -868,9 +919,10 @@ FILES
              will be used to encrypt the sensitive part of this file using
              AES-128.
 
-     ~/.ssh/id_dsa.pub
      ~/.ssh/id_ecdsa.pub
+     ~/.ssh/id_ecdsa_sk.pub
      ~/.ssh/id_ed25519.pub
+     ~/.ssh/id_ed25519_sk.pub
      ~/.ssh/id_rsa.pub
              Contains the public key for authentication.  These files are not
              sensitive and can (but need not) be readable by anyone.
@@ -899,8 +951,6 @@ FILES
              Systemwide configuration file.  The file format and configuration
              options are described in ssh_config(5).
 
-     /etc/ssh/ssh_host_key
-     /etc/ssh/ssh_host_dsa_key
      /etc/ssh/ssh_host_ecdsa_key
      /etc/ssh/ssh_host_ed25519_key
      /etc/ssh/ssh_host_rsa_key
@@ -977,4 +1027,4 @@ AUTHORS
      created OpenSSH.  Markus Friedl contributed the support for SSH protocol
      versions 1.5 and 2.0.
 
-OpenBSD 6.6                      June 12, 2019                     OpenBSD 6.6
+OpenBSD 7.7                    December 4, 2024                    OpenBSD 7.7

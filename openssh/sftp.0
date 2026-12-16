@@ -1,14 +1,14 @@
 SFTP(1)                     General Commands Manual                    SFTP(1)
 
 NAME
-     sftp M-bM-^@M-^S secure file transfer program
+     sftp M-bM-^@M-^S OpenSSH secure file transfer
 
 SYNOPSIS
-     sftp [-46aCfpqrv] [-B buffer_size] [-b batchfile] [-c cipher]
-          [-D sftp_server_path] [-F ssh_config] [-i identity_file]
+     sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]
+          [-D sftp_server_command] [-F ssh_config] [-i identity_file]
           [-J destination] [-l limit] [-o ssh_option] [-P port]
           [-R num_requests] [-S program] [-s subsystem | sftp_server]
-          destination
+          [-X sftp_option] destination
 
 DESCRIPTION
      sftp is a file transfer program, similar to ftp(1), which performs all
@@ -38,6 +38,9 @@ DESCRIPTION
 
      -6      Forces sftp to use IPv6 addresses only.
 
+     -A      Allows forwarding of ssh-agent(1) to the remote system.  The
+             default is not to forward an authentication agent.
+
      -a      Attempt to continue interrupted transfers rather than overwriting
              existing partial or complete copies of files.  If the partial
              contents differ from those being transferred, then the resultant
@@ -50,15 +53,15 @@ DESCRIPTION
 
      -b batchfile
              Batch mode reads a series of commands from an input batchfile
-             instead of stdin.  Since it lacks user interaction it should be
+             instead of stdin.  Since it lacks user interaction, it should be
              used in conjunction with non-interactive authentication to
              obviate the need to enter a password at connection time (see
              sshd(8) and ssh-keygen(1) for details).
 
              A batchfile of M-bM-^@M-^X-M-bM-^@M-^Y may be used to indicate standard input.  sftp
              will abort if any of the following commands fail: get, put,
-             reget, reput, rename, ln, rm, mkdir, chdir, ls, lchdir, chmod,
-             chown, chgrp, lpwd, df, symlink, and lmkdir.
+             reget, reput, rename, ln, rm, mkdir, chdir, ls, lchdir, copy, cp,
+             chmod, chown, chgrp, lpwd, df, symlink, and lmkdir.
 
              Termination on error can be suppressed on a command by command
              basis by prefixing the command with a M-bM-^@M-^X-M-bM-^@M-^Y character (for example,
@@ -72,9 +75,11 @@ DESCRIPTION
              Selects the cipher to use for encrypting the data transfers.
              This option is directly passed to ssh(1).
 
-     -D sftp_server_path
+     -D sftp_server_command
              Connect directly to a local sftp server (rather than via ssh(1)).
-             This option may be useful in debugging the client and server.
+             A command and arguments may be specified, for example
+             "/path/sftp-server -el debug3".  This option may be useful in
+             debugging the client and server.
 
      -F ssh_config
              Specifies an alternative per-user configuration file for ssh(1).
@@ -100,6 +105,9 @@ DESCRIPTION
      -l limit
              Limits the used bandwidth, specified in Kbit/s.
 
+     -N      Disables quiet mode, e.g. to override the implicit quiet mode set
+             by the -b flag.
+
      -o ssh_option
              Can be used to pass options to ssh in the format used in
              ssh_config(5).  This is useful for specifying options for which
@@ -108,66 +116,106 @@ DESCRIPTION
              of the options listed below, and their possible values, see
              ssh_config(5).
 
+                   AddKeysToAgent
                    AddressFamily
                    BatchMode
                    BindAddress
                    BindInterface
+                   CASignatureAlgorithms
                    CanonicalDomains
                    CanonicalizeFallbackLocal
                    CanonicalizeHostname
                    CanonicalizeMaxDots
                    CanonicalizePermittedCNAMEs
-                   CASignatureAlgorithms
                    CertificateFile
-                   ChallengeResponseAuthentication
+                   ChannelTimeout
                    CheckHostIP
                    Ciphers
+                   ClearAllForwardings
                    Compression
-                   ConnectionAttempts
                    ConnectTimeout
+                   ConnectionAttempts
                    ControlMaster
                    ControlPath
                    ControlPersist
-                   GlobalKnownHostsFile
+                   DynamicForward
+                   EnableEscapeCommandline
+                   EnableSSHKeysign
+                   EscapeChar
+                   ExitOnForwardFailure
+                   FingerprintHash
+                   ForkAfterAuthentication
+                   ForwardAgent
+                   ForwardX11
+                   ForwardX11Timeout
+                   ForwardX11Trusted
                    GSSAPIAuthentication
                    GSSAPIDelegateCredentials
+                   GatewayPorts
+                   GlobalKnownHostsFile
                    HashKnownHosts
                    Host
-                   HostbasedAuthentication
-                   HostbasedKeyTypes
                    HostKeyAlgorithms
                    HostKeyAlias
+                   HostbasedAcceptedAlgorithms
+                   HostbasedAuthentication
                    Hostname
+                   IPQoS
                    IdentitiesOnly
                    IdentityAgent
                    IdentityFile
-                   IPQoS
+                   IgnoreUnknown
+                   Include
                    KbdInteractiveAuthentication
                    KbdInteractiveDevices
                    KexAlgorithms
+                   KnownHostsCommand
+                   LocalCommand
+                   LocalForward
                    LogLevel
+                   LogVerbose
                    MACs
                    NoHostAuthenticationForLocalhost
                    NumberOfPasswordPrompts
-                   PasswordAuthentication
+                   ObscureKeystrokeTiming
                    PKCS11Provider
+                   PasswordAuthentication
+                   PermitLocalCommand
+                   PermitRemoteOpen
                    Port
                    PreferredAuthentications
                    ProxyCommand
                    ProxyJump
-                   PubkeyAcceptedKeyTypes
+                   ProxyUseFdpass
+                   PubkeyAcceptedAlgorithms
                    PubkeyAuthentication
                    RekeyLimit
+                   RemoteCommand
+                   RemoteForward
+                   RequestTTY
+                   RequiredRSASize
+                   RevokedHostKeys
+                   SecurityKeyProvider
                    SendEnv
-                   ServerAliveInterval
                    ServerAliveCountMax
+                   ServerAliveInterval
+                   SessionType
                    SetEnv
+                   StdinNull
+                   StreamLocalBindMask
+                   StreamLocalBindUnlink
                    StrictHostKeyChecking
+                   SyslogFacility
                    TCPKeepAlive
+                   Tag
+                   Tunnel
+                   TunnelDevice
                    UpdateHostKeys
                    User
                    UserKnownHostsFile
                    VerifyHostKeyDNS
+                   VisualHostKey
+                   XAuthLocation
 
      -P port
              Specifies the port to connect to on the remote host.
@@ -198,6 +246,21 @@ DESCRIPTION
 
      -v      Raise logging level.  This option is also passed to ssh.
 
+     -X sftp_option
+             Specify an option that controls aspects of SFTP protocol
+             behaviour.  The valid options are:
+
+             nrequests=value
+                     Controls how many concurrent SFTP read or write requests
+                     may be in progress at any point in time during a download
+                     or upload.  By default 64 requests may be active
+                     concurrently.
+
+             buffer=value
+                     Controls the maximum buffer size for a single SFTP
+                     read/write operation used during download or upload.  By
+                     default a 32KB buffer is used.
+
 INTERACTIVE COMMANDS
      Once in interactive mode, sftp understands a set of commands similar to
      those of ftp(1).  Commands are case insensitive.  Pathnames that contain
@@ -212,21 +275,39 @@ INTERACTIVE COMMANDS
              change directory to the one the session started in.
 
      chgrp [-h] grp path
-             Change group of file path to grp.  If the -h flag is specified,
-             then symlinks will not be followed.  path may contain glob(7)
+             Change group of file path to grp.  path may contain glob(7)
              characters and may match multiple files.  grp must be a numeric
              GID.
 
+             If the -h flag is specified, then symlinks will not be followed.
+             Note that this is only supported by servers that implement the
+             "lsetstat@openssh.com" extension.
+
      chmod [-h] mode path
-             Change permissions of file path to mode.  If the -h flag is
-             specified, then symlinks will not be followed.  path may contain
+             Change permissions of file path to mode.  path may contain
              glob(7) characters and may match multiple files.
 
+             If the -h flag is specified, then symlinks will not be followed.
+             Note that this is only supported by servers that implement the
+             "lsetstat@openssh.com" extension.
+
      chown [-h] own path
-             Change owner of file path to own.  If the -h flag is specified,
-             then symlinks will not be followed.  path may contain glob(7)
+             Change owner of file path to own.  path may contain glob(7)
              characters and may match multiple files.  own must be a numeric
              UID.
+
+             If the -h flag is specified, then symlinks will not be followed.
+             Note that this is only supported by servers that implement the
+             "lsetstat@openssh.com" extension.
+
+     copy oldpath newpath
+             Copy remote file from oldpath to newpath.
+
+             Note that this is only supported by servers that implement the
+             "copy-data" extension.
+
+     cp oldpath newpath
+             Alias to copy command.
 
      df [-hi] [path]
              Display usage information for the filesystem holding the current
@@ -393,4 +474,4 @@ SEE ALSO
      T. Ylonen and S. Lehtinen, SSH File Transfer Protocol, draft-ietf-secsh-
      filexfer-00.txt, January 2001, work in progress material.
 
-OpenBSD 6.6                      June 19, 2019                     OpenBSD 6.6
+OpenBSD 7.7                    December 6, 2024                    OpenBSD 7.7
