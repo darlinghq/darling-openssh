@@ -5,15 +5,19 @@ cmake_policy(SET CMP0005 NEW)
 
 include(darling_exe)
 
+# Apple's search paths (xcconfigs/openssh.xcconfig): the compat directory itself must not be on the path, or its
+# getopt.h and others shadow the system headers.
 include_directories(BEFORE
 	${CMAKE_CURRENT_SOURCE_DIR}/openssh
-	${CMAKE_CURRENT_SOURCE_DIR}/openssh/openbsd-compat
+	${CMAKE_CURRENT_SOURCE_DIR}/openssh/openbsd-compat/include
 )
 
 add_compile_definitions(
 	__APPLE_LAUNCHD__
 	__APPLE_MEMBERSHIP__
 	__APPLE_KEYCHAIN__
+	# ssh.c refuses to compile ENABLE_PKCS11 with the keychain without it; dlopen_lv() is in libssh
+	__APPLE_CLEAR_LV__
 	__APPLE_SANDBOX_NAMED_EXTERNAL__
 	__APPLE_TMPDIR__
 	__APPLE_DISPLAY_VAR__
@@ -69,7 +73,7 @@ set(LIBEXEC_PERMS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE 
 # name (PBXSourcesBuildPhase), so that a source added by Apple shows up here as a
 # missing file rather than silently not being built.  The only differences are
 # the two Darwin-only sources of Apple's build that Darling cannot use:
-# dlopen_lv.c (FileVault) and EndpointSecurity/submit-ess-event.c.
+# EndpointSecurity/submit-ess-event.c (and dlopen_lv.c, which is in libssh here).
 #
 
 #
@@ -77,6 +81,7 @@ set(LIBEXEC_PERMS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE 
 #
 
 add_darling_static_library(libssh FAT SOURCES
+ dlopen_lv.c
  openssh/addr.c
  openssh/addrmatch.c
  openssh/atomicio.c
