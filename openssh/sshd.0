@@ -1,17 +1,17 @@
 SSHD(8)                     System Manager's Manual                    SSHD(8)
 
 NAME
-     sshd M-bM-^@M-^S OpenSSH SSH daemon
+     sshd M-bM-^@M-^S OpenSSH daemon
 
 SYNOPSIS
-     sshd [-46DdeiqTt] [-C connection_spec] [-c host_certificate_file]
+     sshd [-46DdeGiqTtV] [-C connection_spec] [-c host_certificate_file]
           [-E log_file] [-f config_file] [-g login_grace_time]
           [-h host_key_file] [-o option] [-p port] [-u len]
 
 DESCRIPTION
-     sshd (OpenSSH Daemon) is the daemon program for ssh(1).  Together these
-     programs replace rlogin and rsh, and provide secure encrypted
-     communications between two untrusted hosts over an insecure network.
+     sshd (OpenSSH Daemon) is the daemon program for ssh(1).  It provides
+     secure encrypted communications between two untrusted hosts over an
+     insecure network.
 
      sshd listens for connections from clients.  It is normally started at
      boot from /etc/rc.  It forks a new daemon for each incoming connection.
@@ -37,10 +37,12 @@ DESCRIPTION
              written to standard output.  The connection parameters are
              supplied as keyword=value pairs and may be supplied in any order,
              either with multiple -C options or as a comma-separated list.
-             The keywords are M-bM-^@M-^\addr,M-bM-^@M-^] M-bM-^@M-^\userM-bM-^@M-^], M-bM-^@M-^\hostM-bM-^@M-^], M-bM-^@M-^\laddrM-bM-^@M-^], M-bM-^@M-^\lportM-bM-^@M-^], and
+             The keywords are M-bM-^@M-^\addrM-bM-^@M-^], M-bM-^@M-^\userM-bM-^@M-^], M-bM-^@M-^\hostM-bM-^@M-^], M-bM-^@M-^\laddrM-bM-^@M-^], M-bM-^@M-^\lportM-bM-^@M-^], and
              M-bM-^@M-^\rdomainM-bM-^@M-^] and correspond to source address, user, resolved source
              host name, local address, local port number and routing domain
-             respectively.
+             respectively.  Additionally the M-bM-^@M-^\invalid-userM-bM-^@M-^] flag (which does
+             not take a value argument) may be specified to simulate a
+             connection from an unrecognised username.
 
      -c host_certificate_file
              Specifies a path to a certificate file to identify sshd during
@@ -53,7 +55,7 @@ DESCRIPTION
 
      -d      Debug mode.  The server sends verbose debug output to standard
              error, and does not put itself in the background.  The server
-             also will not fork and will only process one connection.  This
+             also will not fork(2) and will only process one connection.  This
              option is only intended for debugging for the server.  Multiple
              -d options increase the debugging level.  Maximum is 3.
 
@@ -66,6 +68,12 @@ DESCRIPTION
              Specifies the name of the configuration file.  The default is
              /etc/ssh/sshd_config.  sshd refuses to start if there is no
              configuration file.
+
+     -G      Parse and print configuration file.  Check the validity of the
+             configuration file, output the effective configuration to stdout
+             and then exit.  Optionally, Match rules may be applied by
+             specifying the connection parameters using one or more -C
+             options.
 
      -g login_grace_time
              Gives the grace time for clients to authenticate themselves
@@ -103,7 +111,9 @@ DESCRIPTION
      -T      Extended test mode.  Check the validity of the configuration
              file, output the effective configuration to stdout and then exit.
              Optionally, Match rules may be applied by specifying the
-             connection parameters using one or more -C options.
+             connection parameters using one or more -C options.  This is
+             similar to the -G flag, but it includes the additional testing
+             performed by the -t flag.
 
      -t      Test mode.  Only check the validity of the configuration file and
              sanity of the keys.  This is useful for updating sshd reliably as
@@ -123,19 +133,19 @@ DESCRIPTION
              that require DNS include using a USER@HOST pattern in AllowUsers
              or DenyUsers.
 
+     -V      Display the version number and exit.
+
 AUTHENTICATION
      The OpenSSH SSH daemon supports SSH protocol 2 only.  Each host has a
      host-specific key, used to identify the host.  Whenever a client
      connects, the daemon responds with its public host key.  The client
      compares the host key against its own database to verify that it has not
-     changed.  Forward security is provided through a Diffie-Hellman key
+     changed.  Forward secrecy is provided through a Diffie-Hellman key
      agreement.  This key agreement results in a shared session key.  The rest
-     of the session is encrypted using a symmetric cipher, currently 128-bit
-     AES, Blowfish, 3DES, CAST128, Arcfour, 192-bit AES, or 256-bit AES.  The
-     client selects the encryption algorithm to use from those offered by the
-     server.  Additionally, session integrity is provided through a
-     cryptographic message authentication code (hmac-md5, hmac-sha1, umac-64,
-     umac-128, hmac-sha2-256 or hmac-sha2-512).
+     of the session is encrypted using a symmetric cipher.  The client selects
+     the encryption algorithm to use from those offered by the server.
+     Additionally, session integrity is provided through a cryptographic
+     message authentication code (MAC).
 
      Finally, the server and the client enter an authentication dialog.  The
      client tries to authenticate itself using host-based authentication,
@@ -159,10 +169,12 @@ AUTHENTICATION
      connections, or forwarding the authentication agent connection over the
      secure channel.
 
-     After this, the client either requests a shell or execution of a command.
-     The sides then enter session mode.  In this mode, either side may send
-     data at any time, and such data is forwarded to/from the shell or command
-     on the server side, and the user terminal in the client side.
+     After this, the client either requests an interactive shell or execution
+     of a non-interactive command, which sshd will execute via the user's
+     shell using its -c option.  The sides then enter session mode.  In this
+     mode, either side may send data at any time, and such data is forwarded
+     to/from the shell or command on the server side, and the user terminal in
+     the client side.
 
      When the user program terminates and all forwarded X11 and other
      connections have been closed, the server sends command exit status to the
@@ -192,7 +204,7 @@ LOGIN PROCESS
 
            8.   If ~/.ssh/rc exists and the sshd_config(5) PermitUserRC option
                 is set, runs it; else if /etc/ssh/sshrc exists, runs it;
-                otherwise runs xauth.  The M-bM-^@M-^\rcM-bM-^@M-^] files are given the X11
+                otherwise runs xauth(1).  The M-bM-^@M-^\rcM-bM-^@M-^] files are given the X11
                 authentication protocol and cookie in standard input.  See
                 SSHRC, below.
 
@@ -237,16 +249,24 @@ AUTHORIZED_KEYS FILE FORMAT
      file contains one key (empty lines and lines starting with a M-bM-^@M-^X#M-bM-^@M-^Y are
      ignored as comments).  Public keys consist of the following space-
      separated fields: options, keytype, base64-encoded key, comment.  The
-     options field is optional.  The keytype is M-bM-^@M-^\ecdsa-sha2-nistp256M-bM-^@M-^],
-     M-bM-^@M-^\ecdsa-sha2-nistp384M-bM-^@M-^], M-bM-^@M-^\ecdsa-sha2-nistp521M-bM-^@M-^], M-bM-^@M-^\ssh-ed25519M-bM-^@M-^], M-bM-^@M-^\ssh-dssM-bM-^@M-^] or
-     M-bM-^@M-^\ssh-rsaM-bM-^@M-^]; the comment field is not used for anything (but may be
-     convenient for the user to identify the key).
+     options field is optional.  The supported key types are:
+
+           sk-ecdsa-sha2-nistp256@openssh.com
+           ecdsa-sha2-nistp256
+           ecdsa-sha2-nistp384
+           ecdsa-sha2-nistp521
+           sk-ssh-ed25519@openssh.com
+           ssh-ed25519
+           ssh-rsa
+
+     The comment field is not used for anything (but may be convenient for the
+     user to identify the key).
 
      Note that lines in this file can be several hundred bytes long (because
      of the size of the public key encoding) up to a limit of 8 kilobytes,
-     which permits DSA keys up to 8 kilobits and RSA keys up to 16 kilobits.
-     You don't want to type them in; instead, copy the id_dsa.pub,
-     id_ecdsa.pub, id_ed25519.pub, or the id_rsa.pub file and edit it.
+     which permits RSA keys up to 16 kilobits.  You don't want to type them
+     in; instead, copy the id_ecdsa.pub, id_ecdsa_sk.pub, id_ed25519.pub,
+     id_ed25519_sk.pub, or the id_rsa.pub file and edit it.
 
      sshd enforces a minimum RSA key modulus size of 1024 bits.
 
@@ -286,7 +306,7 @@ AUTHORIZED_KEYS FILE FORMAT
              The command originally supplied by the client is available in the
              SSH_ORIGINAL_COMMAND environment variable.  Note that this option
              applies to shell, command or subsystem execution.  Also note that
-             this command may be superseded by a sshd_config(5) ForceCommand
+             this command may be superseded by an sshd_config(5) ForceCommand
              directive.
 
              If a command is specified and a forced-command is embedded in a
@@ -302,8 +322,10 @@ AUTHORIZED_KEYS FILE FORMAT
 
      expiry-time="timespec"
              Specifies a time after which the key will not be accepted.  The
-             time may be specified as a YYYYMMDD date or a YYYYMMDDHHMM[SS]
-             time in the system time-zone.
+             time may be specified as a YYYYMMDD[Z] date or a
+             YYYYMMDDHHMM[SS][Z] time.  Dates and times will be interpreted in
+             the system time zone unless suffixed by a Z character, in which
+             case they will be interpreted in the UTC time zone.
 
      from="pattern-list"
              Specifies that in addition to public key authentication, either
@@ -360,9 +382,9 @@ AUTHORIZED_KEYS FILE FORMAT
              it may only connect to the specified host and port.  IPv6
              addresses can be specified by enclosing the address in square
              brackets.  Multiple permitopen options may be applied separated
-             by commas.  No pattern matching is performed on the specified
-             hostnames, they must be literal domains or addresses.  A port
-             specification of * matches any port.
+             by commas.  No pattern matching or name lookup is performed on
+             the specified hostnames, they must be literal host names and/or
+             addresses.  A port specification of * matches any port.
 
      port-forwarding
              Enable port forwarding previously disabled by the restrict
@@ -379,11 +401,21 @@ AUTHORIZED_KEYS FILE FORMAT
      pty     Permits tty allocation previously disabled by the restrict
              option.
 
+     no-touch-required
+             Do not require demonstration of user presence for signatures made
+             using this key.  This option only makes sense for the FIDO
+             authenticator algorithms ecdsa-sk and ed25519-sk.
+
+     verify-required
+             Require that signatures made using this key attest that they
+             verified the user, e.g. via a PIN.  This option only makes sense
+             for the FIDO authenticator algorithms ecdsa-sk and ed25519-sk.
+
      restrict
              Enable all restrictions, i.e. disable port, agent and X11
              forwarding, as well as disabling PTY allocation and execution of
              ~/.ssh/rc.  If any future restriction capabilities are added to
-             authorized_keys files they will be included in this set.
+             authorized_keys files, they will be included in this set.
 
      tunnel="n"
              Force a tun(4) device on the server.  Without this option, the
@@ -400,22 +432,25 @@ AUTHORIZED_KEYS FILE FORMAT
 
      An example authorized_keys file:
 
-        # Comments allowed at start of line
-        ssh-rsa AAAAB3Nza...LiPk== user@example.net
-        from="*.sales.example.net,!pc.sales.example.net" ssh-rsa
-        AAAAB2...19Q== john@example.net
-        command="dump /home",no-pty,no-port-forwarding ssh-rsa
-        AAAAC3...51R== example.net
-        permitopen="192.0.2.1:80",permitopen="192.0.2.2:25" ssh-rsa
-        AAAAB5...21S==
-        permitlisten="localhost:8080",permitopen="localhost:22000" ssh-rsa
-        AAAAB5...21S==
-        tunnel="0",command="sh /etc/netstart tun0" ssh-rsa AAAA...==
-        jane@example.net
-        restrict,command="uptime" ssh-rsa AAAA1C8...32Tv==
-        user@example.net
-        restrict,pty,command="nethack" ssh-rsa AAAA1f8...IrrC5==
-        user@example.net
+        # Comments are allowed at start of line. Blank lines are allowed.
+        # Plain key, no restrictions
+        ssh-rsa ...
+        # Forced command, disable PTY and all forwarding
+        restrict,command="dump /home" ssh-rsa ...
+        # Restriction of ssh -L forwarding destinations
+        permitopen="192.0.2.1:80",permitopen="192.0.2.2:25" ssh-rsa ...
+        # Restriction of ssh -R forwarding listeners
+        permitlisten="localhost:8080",permitlisten="[::1]:22000" ssh-rsa ...
+        # Configuration for tunnel forwarding
+        tunnel="0",command="sh /etc/netstart tun0" ssh-rsa ...
+        # Override of restriction to allow PTY allocation
+        restrict,pty,command="nethack" ssh-rsa ...
+        # Allow FIDO key without requiring touch
+        no-touch-required sk-ecdsa-sha2-nistp256@openssh.com ...
+        # Require user-verification (e.g. PIN or biometric) for FIDO key
+        verify-required sk-ecdsa-sha2-nistp256@openssh.com ...
+        # Trust CA key, allow touch-less FIDO if requested in certificate
+        cert-authority,no-touch-required,principals="user_a" ssh-rsa ...
 
 SSH_KNOWN_HOSTS FILE FORMAT
      The /etc/ssh/ssh_known_hosts and ~/.ssh/known_hosts files contain host
@@ -424,7 +459,7 @@ SSH_KNOWN_HOSTS FILE FORMAT
      automatically: whenever the user connects to an unknown host, its key is
      added to the per-user file.
 
-     Each line in these files contains the following fields: markers
+     Each line in these files contains the following fields: marker
      (optional), hostnames, keytype, base64-encoded key, comment.  The fields
      are separated by spaces.
 
@@ -494,7 +529,6 @@ SSH_KNOWN_HOSTS FILE FORMAT
      An example ssh_known_hosts file:
 
         # Comments allowed at start of line
-        closenet,...,192.0.2.53 1024 37 159...93 closenet.example.net
         cvs.example.net,192.0.2.10 ssh-rsa AAAA1234.....=
         # A hashed hostname
         |1|JfKTdBh7rNbXkVAQCRp4OQoPfmI=|USECr3SWf1JUPsms5AqfD5QfxkM= ssh-rsa
@@ -534,11 +568,11 @@ FILES
              for the user, and not accessible by others.
 
      ~/.ssh/authorized_keys
-             Lists the public keys (DSA, ECDSA, Ed25519, RSA) that can be used
-             for logging in as this user.  The format of this file is
-             described above.  The content of the file is not highly
-             sensitive, but the recommended permissions are read/write for the
-             user, and not accessible by others.
+             Lists the public keys (ECDSA, Ed25519, RSA) that can be used for
+             logging in as this user.  The format of this file is described
+             above.  The content of the file is not highly sensitive, but the
+             recommended permissions are read/write for the user, and not
+             accessible by others.
 
              If this file, the ~/.ssh directory, or the user's home directory
              are writable by other users, then the file could be modified or
@@ -650,4 +684,4 @@ AUTHORS
      versions 1.5 and 2.0.  Niels Provos and Markus Friedl contributed support
      for privilege separation.
 
-OpenBSD 6.6                      July 22, 2018                     OpenBSD 6.6
+OpenBSD 7.7                     October 4, 2025                    OpenBSD 7.7

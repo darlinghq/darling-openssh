@@ -138,7 +138,7 @@ static AuditInfoTermID ssh_bsm_tid;
  * getaudit_addr() is only present on IPv6 capable machines.
  */
 #if defined(HAVE_AUG_GET_MACHINE) || !defined(HAVE_GETAUDIT_ADDR)
-extern int 	aug_get_machine(char *, u_int32_t *, u_int32_t *);
+extern int aug_get_machine(char *, u_int32_t *, u_int32_t *);
 #else
 static int
 aug_get_machine(char *host, u_int32_t *addr, u_int32_t *type)
@@ -192,41 +192,41 @@ getacna(char *auditstring, int len)
 	scf_value_t *value = NULL;
 	int ret = 0;
 
+	/*
+	 * The man page for getacna on Solaris 10 states we should return -2
+	 * in case of error and set errno to indicate the error. We don't
+	 * bother with errno here, though, since the only use of this function
+	 * below doesn't check for errors anyway.
+	*/
 	handle = scf_handle_create(SCF_VERSION);
 	if (handle == NULL) 
-	        return -2; /* The man page for getacna on Solaris 10 states
-			      we should return -2 in case of error and set
-			      errno to indicate the error. We don't bother
-			      with errno here, though, since the only use
-			      of this function below doesn't check for errors
-			      anyway. 
-			   */
+		return -2;
 
 	ret = scf_handle_bind(handle);
 	if (ret == -1) 
-	        return -2;
+		return -2;
 
 	property = scf_property_create(handle);
 	if (property == NULL) 
-	        return -2;
+		return -2;
 
 	ret = scf_handle_decode_fmri(handle, 
-	     "svc:/system/auditd:default/:properties/preselection/naflags",
-				     NULL, NULL, NULL, NULL, property, 0);
+	    "svc:/system/auditd:default/:properties/preselection/naflags",
+	    NULL, NULL, NULL, NULL, property, 0);
 	if (ret == -1) 
-	        return -2;
+		return -2;
 
 	value = scf_value_create(handle);
 	if (value == NULL) 
-	        return -2;
+		return -2;
 
 	ret = scf_property_get_value(property, value);
 	if (ret == -1) 
-	        return -2;
+		return -2;
 
 	ret = scf_value_get_astring(value, auditstring, len);
 	if (ret == -1) 
-	        return -2;
+		return -2;
 
 	scf_value_destroy(value);
 	scf_property_destroy(property);
@@ -289,9 +289,10 @@ bsm_audit_record(int typ, char *string, au_event_t event_no)
 	(void) au_write(ad, AUToReturnFunc(typ, rc));
 
 #ifdef BROKEN_BSM_API
-	/* The last argument is the event modifier flags. For
-	   some seemingly undocumented reason it was added in
-	   Solaris 11. */
+	/*
+	 * The last argument is the event modifier flags. For some seemingly
+	 * undocumented reason it was added in Solaris 11.
+	 */
 	rc = au_close(ad, AU_TO_WRITE, event_no, 0);
 #else
 	rc = au_close(ad, AU_TO_WRITE, event_no);
@@ -329,7 +330,11 @@ bsm_audit_session_setup(void)
 		info.ai_auid = the_authctxt->pw->pw_uid;
 	else
 		info.ai_auid = -1;
+#ifdef __APPLE__
+	info.ai_asid = AU_ASSIGN_ASID;
+#else
 	info.ai_asid = getpid();
+#endif
 	mask.am_success = 0;
 	mask.am_failure = 0;
 
@@ -341,9 +346,16 @@ bsm_audit_session_setup(void)
 	info.ai_termid = ssh_bsm_tid;
 
 	rc = SetAuditFunc(&info, sizeof(info));
+#ifdef __APPLE__
+	int e = errno;
+#endif
 	if (rc < 0)
 		error("BSM audit: %s: %s failed: %s", __func__,
 		    SetAuditFuncText, strerror(errno));
+#ifdef __APPLE__
+	if (rc < 0 && e != EPERM)
+		fatal("Could not create new audit session");
+#endif
 }
 
 static void
@@ -372,8 +384,14 @@ audit_connection_from(const char *host, int port)
 	AuditInfoTermID *tid = &ssh_bsm_tid;
 	char buf[1024];
 
+#ifndef __APPLE_AUDIT_SESSION_ALWAYS__
+	/*
+	 * Audit session setup depends on ssh_bsm_tid being set,
+	 * otherwise setaudit_addr() will fail.
+	 */
 	if (cannot_audit(0))
 		return;
+#endif
 	debug3("BSM audit: connection from %.100s port %d", host, port);
 
 	/* populate our terminal id structure */
@@ -417,19 +435,41 @@ audit_event(struct ssh *ssh, ssh_audit_event_t event)
 	static int logged_in = 0;
 	const char *user = the_authctxt ? the_authctxt->user : "(unknown user)";
 
+#ifdef __APPLE_AUDIT_SESSION_ALWAYS__
+	/*
+	 * Always set up the audit session, even when the audit
+	 * trail is disabled.
+	 */
+	if (event == SSH_AUTH_SUCCESS) {
+		bsm_audit_session_setup();
+	}
+#endif
+
 	if (cannot_audit(0))
 		return;
 
 	switch(event) {
 	case SSH_AUTH_SUCCESS:
 		logged_in = 1;
+#ifndef __APPLE_AUDIT_SESSION_ALWAYS__
 		bsm_audit_session_setup();
+#endif
 		snprintf(textbuf, sizeof(textbuf),
 		    gettext("successful login %s"), user);
 		bsm_audit_record(0, textbuf, AUE_openssh);
 		break;
 
 	case SSH_CONNECTION_CLOSE:
+#ifdef __APPLE_AUDIT_BSM_LOGOUT_FIX__
+	/*
+	 * Treat CLOSE and ABANDON the same, as the most common case of
+	 * regular connection close emits an ABANDON, not a CLOSE,
+	 * and OpenBSM audit doesn't make the distinction anyway.
+	 * The use of CLOSE and ABANDON should probably be revisited
+	 * upstream.
+	 */
+	case SSH_CONNECTION_ABANDON:
+#endif
 		/*
 		 * We can also get a close event if the user attempted auth
 		 * but never succeeded.
@@ -468,7 +508,7 @@ audit_event(struct ssh *ssh, ssh_audit_event_t event)
 		break;
 
 	default:
-		debug("%s: unhandled event %d", __func__, event);
+		debug_f("unhandled event %d", event);
 	}
 }
 #endif /* BSM */

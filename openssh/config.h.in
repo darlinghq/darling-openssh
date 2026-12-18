@@ -19,6 +19,9 @@
 /* The system has incomplete BSM API */
 #undef BROKEN_BSM_API
 
+/* broken in chroots on older kernels */
+#undef BROKEN_CLOSEFROM
+
 /* Define if cmsg_type is not passed correctly */
 #undef BROKEN_CMSG_TYPE
 
@@ -27,6 +30,9 @@
 
 /* getgroups(0,NULL) will return -1 */
 #undef BROKEN_GETGROUPS
+
+/* getline is not what we expect */
+#undef BROKEN_GETLINE
 
 /* FreeBSD glob does not do what we need */
 #undef BROKEN_GLOB
@@ -37,6 +43,9 @@
 /* Define if your struct dirent expects you to allocate extra space for d_name
    */
 #undef BROKEN_ONE_BYTE_DIRENT_D_NAME
+
+/* System poll(2) implementation is broken */
+#undef BROKEN_POLL
 
 /* Can't do comparisons on readv */
 #undef BROKEN_READV_COMPARISON
@@ -99,7 +108,7 @@
 /* Define if you want to specify the path to your wtmp file */
 #undef CONF_WTMP_FILE
 
-/* Define if your platform needs to skip post auth file descriptor passing */
+/* Need to call setpgrp as root */
 #undef DISABLE_FD_PASSING
 
 /* Define if you don't want to use lastlog */
@@ -131,6 +140,12 @@
 
 /* Enable for PKCS#11 support */
 #undef ENABLE_PKCS11
+
+/* Enable for U2F/FIDO support */
+#undef ENABLE_SK
+
+/* Enable for built-in U2F/FIDO support */
+#undef ENABLE_SK_INTERNAL
 
 /* define if fflush(NULL) does not work */
 #undef FFLUSH_NULL_BUG
@@ -207,6 +222,12 @@
 /* Define to 1 if you have the `aug_get_machine' function. */
 #undef HAVE_AUG_GET_MACHINE
 
+/* Define to 1 if you have the `auth_hostok' function. */
+#undef HAVE_AUTH_HOSTOK
+
+/* Define to 1 if you have the `auth_timeok' function. */
+#undef HAVE_AUTH_TIMEOK
+
 /* Define to 1 if you have the `b64_ntop' function. */
 #undef HAVE_B64_NTOP
 
@@ -261,6 +282,12 @@
 /* calloc(0, x) returns NULL */
 #undef HAVE_CALLOC
 
+/* Define if you have caph_cache_tzdata */
+#undef HAVE_CAPH_CACHE_TZDATA
+
+/* Define to 1 if you have the <capsicum_helpers.h> header file. */
+#undef HAVE_CAPSICUM_HELPERS_H
+
 /* Define to 1 if you have the `cap_rights_limit' function. */
 #undef HAVE_CAP_RIGHTS_LIMIT
 
@@ -275,6 +302,9 @@
 
 /* Define to 1 if you have the `closefrom' function. */
 #undef HAVE_CLOSEFROM
+
+/* Define to 1 if you have the `close_range' function. */
+#undef HAVE_CLOSE_RANGE
 
 /* Define if gai_strerror() returns const char * */
 #undef HAVE_CONST_GAI_STRERROR_PROTO
@@ -309,6 +339,18 @@
    */
 #undef HAVE_DECL_BZERO
 
+/* Define to 1 if you have the declaration of `ftruncate', and to 0 if you
+   don't. */
+#undef HAVE_DECL_FTRUNCATE
+
+/* Define to 1 if you have the declaration of `getentropy', and to 0 if you
+   don't. */
+#undef HAVE_DECL_GETENTROPY
+
+/* Define to 1 if you have the declaration of `getpeereid', and to 0 if you
+   don't. */
+#undef HAVE_DECL_GETPEEREID
+
 /* Define to 1 if you have the declaration of `GLOB_NOMATCH', and to 0 if you
    don't. */
 #undef HAVE_DECL_GLOB_NOMATCH
@@ -321,9 +363,25 @@
    don't. */
 #undef HAVE_DECL_HOWMANY
 
+/* Define to 1 if you have the declaration of `htole64', and to 0 if you
+   don't. */
+#undef HAVE_DECL_HTOLE64
+
 /* Define to 1 if you have the declaration of `h_errno', and to 0 if you
    don't. */
 #undef HAVE_DECL_H_ERRNO
+
+/* Define to 1 if you have the declaration of `INFINITY', and to 0 if you
+   don't. */
+#undef HAVE_DECL_INFINITY
+
+/* Define to 1 if you have the declaration of `le32toh', and to 0 if you
+   don't. */
+#undef HAVE_DECL_LE32TOH
+
+/* Define to 1 if you have the declaration of `le64toh', and to 0 if you
+   don't. */
+#undef HAVE_DECL_LE64TOH
 
 /* Define to 1 if you have the declaration of `loginfailed', and to 0 if you
    don't. */
@@ -340,6 +398,10 @@
 /* Define to 1 if you have the declaration of `MAXSYMLINKS', and to 0 if you
    don't. */
 #undef HAVE_DECL_MAXSYMLINKS
+
+/* Define to 1 if you have the declaration of `memmem', and to 0 if you don't.
+   */
+#undef HAVE_DECL_MEMMEM
 
 /* Define to 1 if you have the declaration of `NFDBITS', and to 0 if you
    don't. */
@@ -369,6 +431,10 @@
    don't. */
 #undef HAVE_DECL_SHUT_RD
 
+/* Define to 1 if you have the declaration of `UINT32_MAX', and to 0 if you
+   don't. */
+#undef HAVE_DECL_UINT32_MAX
+
 /* Define to 1 if you have the declaration of `writev', and to 0 if you don't.
    */
 #undef HAVE_DECL_WRITEV
@@ -381,6 +447,10 @@
    don't. */
 #undef HAVE_DECL__GETSHORT
 
+/* Define to 1 if you have the declaration of `__builtin_inff', and to 0 if
+   you don't. */
+#undef HAVE_DECL___BUILTIN_INFF
+
 /* Define to 1 if you have the `DES_crypt' function. */
 #undef HAVE_DES_CRYPT
 
@@ -389,21 +459,6 @@
 
 /* Define if you have /dev/ptc */
 #undef HAVE_DEV_PTS_AND_PTC
-
-/* Define to 1 if you have the `DH_get0_key' function. */
-#undef HAVE_DH_GET0_KEY
-
-/* Define to 1 if you have the `DH_get0_pqg' function. */
-#undef HAVE_DH_GET0_PQG
-
-/* Define to 1 if you have the `DH_set0_key' function. */
-#undef HAVE_DH_SET0_KEY
-
-/* Define to 1 if you have the `DH_set0_pqg' function. */
-#undef HAVE_DH_SET0_PQG
-
-/* Define to 1 if you have the `DH_set_length' function. */
-#undef HAVE_DH_SET_LENGTH
 
 /* Define to 1 if you have the <dirent.h> header file. */
 #undef HAVE_DIRENT_H
@@ -414,35 +469,25 @@
 /* Define to 1 if you have the `dirname' function. */
 #undef HAVE_DIRNAME
 
-/* Define to 1 if you have the `DSA_generate_parameters_ex' function. */
-#undef HAVE_DSA_GENERATE_PARAMETERS_EX
-
-/* Define to 1 if you have the `DSA_get0_key' function. */
-#undef HAVE_DSA_GET0_KEY
-
-/* Define to 1 if you have the `DSA_get0_pqg' function. */
-#undef HAVE_DSA_GET0_PQG
-
-/* Define to 1 if you have the `DSA_set0_key' function. */
-#undef HAVE_DSA_SET0_KEY
-
-/* Define to 1 if you have the `DSA_set0_pqg' function. */
-#undef HAVE_DSA_SET0_PQG
-
-/* Define to 1 if you have the `DSA_SIG_get0' function. */
-#undef HAVE_DSA_SIG_GET0
-
-/* Define to 1 if you have the `DSA_SIG_set0' function. */
-#undef HAVE_DSA_SIG_SET0
-
-/* Define to 1 if you have the `ECDSA_SIG_get0' function. */
-#undef HAVE_ECDSA_SIG_GET0
-
-/* Define to 1 if you have the `ECDSA_SIG_set0' function. */
-#undef HAVE_ECDSA_SIG_SET0
+/* Define to 1 if you have the `dlopen' function. */
+#undef HAVE_DLOPEN
 
 /* Define to 1 if you have the `EC_KEY_METHOD_new' function. */
 #undef HAVE_EC_KEY_METHOD_NEW
+
+/* Define to 1 if you have the `EC_POINT_get_affine_coordinates' function. */
+#undef HAVE_EC_POINT_GET_AFFINE_COORDINATES
+
+/* Define to 1 if you have the `EC_POINT_get_affine_coordinates_GFp' function.
+   */
+#undef HAVE_EC_POINT_GET_AFFINE_COORDINATES_GFP
+
+/* Define to 1 if you have the `EC_POINT_set_affine_coordinates' function. */
+#undef HAVE_EC_POINT_SET_AFFINE_COORDINATES
+
+/* Define to 1 if you have the `EC_POINT_set_affine_coordinates_GFp' function.
+   */
+#undef HAVE_EC_POINT_SET_AFFINE_COORDINATES_GFP
 
 /* Define to 1 if you have the <elf.h> header file. */
 #undef HAVE_ELF_H
@@ -471,11 +516,14 @@
 /* Define if your system has /etc/default/login */
 #undef HAVE_ETC_DEFAULT_LOGIN
 
-/* Define to 1 if you have the `EVP_CIPHER_CTX_ctrl' function. */
-#undef HAVE_EVP_CIPHER_CTX_CTRL
+/* Define to 1 if you have the `EVP_chacha20' function. */
+#undef HAVE_EVP_CHACHA20
 
 /* Define to 1 if you have the `EVP_CIPHER_CTX_get_iv' function. */
 #undef HAVE_EVP_CIPHER_CTX_GET_IV
+
+/* Define to 1 if you have the `EVP_CIPHER_CTX_get_updated_iv' function. */
+#undef HAVE_EVP_CIPHER_CTX_GET_UPDATED_IV
 
 /* Define to 1 if you have the `EVP_CIPHER_CTX_iv' function. */
 #undef HAVE_EVP_CIPHER_CTX_IV
@@ -492,26 +540,26 @@
 /* Define to 1 if you have the `EVP_DigestInit_ex' function. */
 #undef HAVE_EVP_DIGESTINIT_EX
 
+/* Define to 1 if you have the `EVP_DigestSign' function. */
+#undef HAVE_EVP_DIGESTSIGN
+
+/* Define to 1 if you have the `EVP_DigestVerify' function. */
+#undef HAVE_EVP_DIGESTVERIFY
+
 /* Define to 1 if you have the `EVP_MD_CTX_cleanup' function. */
 #undef HAVE_EVP_MD_CTX_CLEANUP
 
 /* Define to 1 if you have the `EVP_MD_CTX_copy_ex' function. */
 #undef HAVE_EVP_MD_CTX_COPY_EX
 
-/* Define to 1 if you have the `EVP_MD_CTX_free' function. */
-#undef HAVE_EVP_MD_CTX_FREE
-
 /* Define to 1 if you have the `EVP_MD_CTX_init' function. */
 #undef HAVE_EVP_MD_CTX_INIT
 
-/* Define to 1 if you have the `EVP_MD_CTX_new' function. */
-#undef HAVE_EVP_MD_CTX_NEW
+/* Define to 1 if you have the `EVP_PKEY_get_raw_private_key' function. */
+#undef HAVE_EVP_PKEY_GET_RAW_PRIVATE_KEY
 
-/* Define to 1 if you have the `EVP_PKEY_get0_RSA' function. */
-#undef HAVE_EVP_PKEY_GET0_RSA
-
-/* Define to 1 if you have the `EVP_ripemd160' function. */
-#undef HAVE_EVP_RIPEMD160
+/* Define to 1 if you have the `EVP_PKEY_get_raw_public_key' function. */
+#undef HAVE_EVP_PKEY_GET_RAW_PUBLIC_KEY
 
 /* Define to 1 if you have the `EVP_sha256' function. */
 #undef HAVE_EVP_SHA256
@@ -527,6 +575,9 @@
 
 /* Define to 1 if you have the `explicit_bzero' function. */
 #undef HAVE_EXPLICIT_BZERO
+
+/* Define to 1 if you have the `explicit_memset' function. */
+#undef HAVE_EXPLICIT_MEMSET
 
 /* Define to 1 if you have the `fchmod' function. */
 #undef HAVE_FCHMOD
@@ -552,6 +603,30 @@
 /* Define to 1 if you have the <features.h> header file. */
 #undef HAVE_FEATURES_H
 
+/* Define to 1 if you have the `fido_assert_set_clientdata' function. */
+#undef HAVE_FIDO_ASSERT_SET_CLIENTDATA
+
+/* Define to 1 if you have the `fido_cred_prot' function. */
+#undef HAVE_FIDO_CRED_PROT
+
+/* Define to 1 if you have the `fido_cred_set_clientdata' function. */
+#undef HAVE_FIDO_CRED_SET_CLIENTDATA
+
+/* Define to 1 if you have the `fido_cred_set_prot' function. */
+#undef HAVE_FIDO_CRED_SET_PROT
+
+/* Define to 1 if you have the `fido_dev_get_touch_begin' function. */
+#undef HAVE_FIDO_DEV_GET_TOUCH_BEGIN
+
+/* Define to 1 if you have the `fido_dev_get_touch_status' function. */
+#undef HAVE_FIDO_DEV_GET_TOUCH_STATUS
+
+/* Define to 1 if you have the `fido_dev_is_winhello' function. */
+#undef HAVE_FIDO_DEV_IS_WINHELLO
+
+/* Define to 1 if you have the `fido_dev_supports_cred_prot' function. */
+#undef HAVE_FIDO_DEV_SUPPORTS_CRED_PROT
+
 /* Define to 1 if you have the <floatingpoint.h> header file. */
 #undef HAVE_FLOATINGPOINT_H
 
@@ -560,6 +635,12 @@
 
 /* Define to 1 if you have the `fmt_scaled' function. */
 #undef HAVE_FMT_SCALED
+
+/* Define to 1 if you have the `fnmatch' function. */
+#undef HAVE_FNMATCH
+
+/* Define to 1 if you have the <fnmatch.h> header file. */
+#undef HAVE_FNMATCH_H
 
 /* Define to 1 if you have the `freeaddrinfo' function. */
 #undef HAVE_FREEADDRINFO
@@ -572,6 +653,9 @@
 
 /* Define to 1 if the system has the type `fsfilcnt_t'. */
 #undef HAVE_FSFILCNT_T
+
+/* Define to 1 if you have the `fstatat' function. */
+#undef HAVE_FSTATAT
 
 /* Define to 1 if you have the `fstatfs' function. */
 #undef HAVE_FSTATFS
@@ -596,6 +680,9 @@
 
 /* Define to 1 if you have the `getcwd' function. */
 #undef HAVE_GETCWD
+
+/* Define to 1 if you have the `getentropy' function. */
+#undef HAVE_GETENTROPY
 
 /* Define to 1 if you have the `getgrouplist' function. */
 #undef HAVE_GETGROUPLIST
@@ -774,6 +861,9 @@
 /* Define if you have isblank(3C). */
 #undef HAVE_ISBLANK
 
+/* Define to 1 if you have the `killpg' function. */
+#undef HAVE_KILLPG
+
 /* Define to 1 if you have the `krb5_cc_new_unique' function. */
 #undef HAVE_KRB5_CC_NEW_UNIQUE
 
@@ -797,9 +887,6 @@
 
 /* Define to 1 if you have the `bsm' library (-lbsm). */
 #undef HAVE_LIBBSM
-
-/* Define to 1 if you have the `crypt' library (-lcrypt). */
-#undef HAVE_LIBCRYPT
 
 /* Define to 1 if you have the `dl' library (-ldl). */
 #undef HAVE_LIBDL
@@ -852,6 +939,9 @@
 /* Define to 1 if you have the <locale.h> header file. */
 #undef HAVE_LOCALE_H
 
+/* Define to 1 if you have the `localtime_r' function. */
+#undef HAVE_LOCALTIME_R
+
 /* Define to 1 if you have the `login' function. */
 #undef HAVE_LOGIN
 
@@ -860,6 +950,9 @@
 
 /* Define to 1 if you have the `login_getcapbool' function. */
 #undef HAVE_LOGIN_GETCAPBOOL
+
+/* Define to 1 if you have the `login_getpwclass' function. */
+#undef HAVE_LOGIN_GETPWCLASS
 
 /* Define to 1 if you have the <login.h> header file. */
 #undef HAVE_LOGIN_H
@@ -889,26 +982,20 @@
 /* Define to 1 if you have the `mbtowc' function. */
 #undef HAVE_MBTOWC
 
-/* Define to 1 if you have the `md5_crypt' function. */
-#undef HAVE_MD5_CRYPT
-
-/* Define if you want to allow MD5 passwords */
-#undef HAVE_MD5_PASSWORDS
-
 /* Define to 1 if you have the `memmem' function. */
 #undef HAVE_MEMMEM
 
 /* Define to 1 if you have the `memmove' function. */
 #undef HAVE_MEMMOVE
 
-/* Define to 1 if you have the <memory.h> header file. */
-#undef HAVE_MEMORY_H
-
 /* Define to 1 if you have the `memset_s' function. */
 #undef HAVE_MEMSET_S
 
 /* Define to 1 if you have the `mkdtemp' function. */
 #undef HAVE_MKDTEMP
+
+/* Define to 1 if you have the `mmap' function. */
+#undef HAVE_MMAP
 
 /* define if you have mode_t data type */
 #undef HAVE_MODE_T
@@ -934,8 +1021,17 @@
 /* Define if you are on NeXT */
 #undef HAVE_NEXT
 
+/* Define to 1 if the system has the type `nfds_t'. */
+#undef HAVE_NFDS_T
+
 /* Define to 1 if you have the `ngetaddrinfo' function. */
 #undef HAVE_NGETADDRINFO
+
+/* Define to 1 if you have the `nlist' function. */
+#undef HAVE_NLIST
+
+/* Define to 1 if you have the <nlist.h> header file. */
+#undef HAVE_NLIST_H
 
 /* Define to 1 if you have the `nl_langinfo' function. */
 #undef HAVE_NL_LANGINFO
@@ -958,9 +1054,6 @@
 
 /* as a macro */
 #undef HAVE_OPENSSL_ADD_ALL_ALGORITHMS
-
-/* Define to 1 if you have the `OPENSSL_init_crypto' function. */
-#undef HAVE_OPENSSL_INIT_CRYPTO
 
 /* Define to 1 if you have the `OpenSSL_version' function. */
 #undef HAVE_OPENSSL_VERSION
@@ -998,6 +1091,9 @@
 /* Define to 1 if you have the <poll.h> header file. */
 #undef HAVE_POLL_H
 
+/* Define to 1 if you have the `ppoll' function. */
+#undef HAVE_PPOLL
+
 /* Define to 1 if you have the `prctl' function. */
 #undef HAVE_PRCTL
 
@@ -1007,11 +1103,17 @@
 /* Define to 1 if you have the <priv.h> header file. */
 #undef HAVE_PRIV_H
 
+/* Define to 1 if you have the `procctl' function. */
+#undef HAVE_PROCCTL
+
 /* Define if you have /proc/$pid/fd */
 #undef HAVE_PROC_PID
 
 /* Define to 1 if you have the `proc_pidinfo' function. */
 #undef HAVE_PROC_PIDINFO
+
+/* Define to 1 if you have the `pselect' function. */
+#undef HAVE_PSELECT
 
 /* Define to 1 if you have the `pstat' function. */
 #undef HAVE_PSTAT
@@ -1041,6 +1143,9 @@
 /* Define to 1 if you have the `reallocarray' function. */
 #undef HAVE_REALLOCARRAY
 
+/* Define to 1 if you have the `realpath' function. */
+#undef HAVE_REALPATH
+
 /* Define to 1 if you have the `recallocarray' function. */
 #undef HAVE_RECALLOCARRAY
 
@@ -1059,47 +1164,8 @@
 /* Define to 1 if you have the `RSA_generate_key_ex' function. */
 #undef HAVE_RSA_GENERATE_KEY_EX
 
-/* Define to 1 if you have the `RSA_get0_crt_params' function. */
-#undef HAVE_RSA_GET0_CRT_PARAMS
-
-/* Define to 1 if you have the `RSA_get0_factors' function. */
-#undef HAVE_RSA_GET0_FACTORS
-
-/* Define to 1 if you have the `RSA_get0_key' function. */
-#undef HAVE_RSA_GET0_KEY
-
 /* Define to 1 if you have the `RSA_get_default_method' function. */
 #undef HAVE_RSA_GET_DEFAULT_METHOD
-
-/* Define to 1 if you have the `RSA_meth_dup' function. */
-#undef HAVE_RSA_METH_DUP
-
-/* Define to 1 if you have the `RSA_meth_free' function. */
-#undef HAVE_RSA_METH_FREE
-
-/* Define to 1 if you have the `RSA_meth_get_finish' function. */
-#undef HAVE_RSA_METH_GET_FINISH
-
-/* Define to 1 if you have the `RSA_meth_set1_name' function. */
-#undef HAVE_RSA_METH_SET1_NAME
-
-/* Define to 1 if you have the `RSA_meth_set_finish' function. */
-#undef HAVE_RSA_METH_SET_FINISH
-
-/* Define to 1 if you have the `RSA_meth_set_priv_dec' function. */
-#undef HAVE_RSA_METH_SET_PRIV_DEC
-
-/* Define to 1 if you have the `RSA_meth_set_priv_enc' function. */
-#undef HAVE_RSA_METH_SET_PRIV_ENC
-
-/* Define to 1 if you have the `RSA_set0_crt_params' function. */
-#undef HAVE_RSA_SET0_CRT_PARAMS
-
-/* Define to 1 if you have the `RSA_set0_factors' function. */
-#undef HAVE_RSA_SET0_FACTORS
-
-/* Define to 1 if you have the `RSA_set0_key' function. */
-#undef HAVE_RSA_SET0_KEY
 
 /* Define to 1 if you have the <sandbox.h> header file. */
 #undef HAVE_SANDBOX_H
@@ -1218,6 +1284,9 @@
 /* Define to 1 if you have the `sigaction' function. */
 #undef HAVE_SIGACTION
 
+/* Define to 1 if the system has the type `sighandler_t'. */
+#undef HAVE_SIGHANDLER_T
+
 /* Define to 1 if you have the `sigvec' function. */
 #undef HAVE_SIGVEC
 
@@ -1242,6 +1311,9 @@
 /* Fields in struct sockaddr_storage */
 #undef HAVE_SS_FAMILY_IN_SS
 
+/* Define if you have ut_ss in utmpx.h */
+#undef HAVE_SS_IN_UTMPX
+
 /* Define to 1 if you have the `statfs' function. */
 #undef HAVE_STATFS
 
@@ -1253,6 +1325,9 @@
 
 /* Define to 1 if you have the <stdint.h> header file. */
 #undef HAVE_STDINT_H
+
+/* Define to 1 if you have the <stdio.h> header file. */
+#undef HAVE_STDIO_H
 
 /* Define to 1 if you have the <stdlib.h> header file. */
 #undef HAVE_STDLIB_H
@@ -1268,9 +1343,6 @@
 
 /* Define to 1 if you have the `strftime' function. */
 #undef HAVE_STRFTIME
-
-/* Silly mkstemp() */
-#undef HAVE_STRICT_MKSTEMP
 
 /* Define to 1 if you have the <strings.h> header file. */
 #undef HAVE_STRINGS_H
@@ -1320,6 +1392,9 @@
 /* define if you have struct addrinfo data type */
 #undef HAVE_STRUCT_ADDRINFO
 
+/* Define to 1 if `d_type' is a member of `struct dirent'. */
+#undef HAVE_STRUCT_DIRENT_D_TYPE
+
 /* define if you have struct in6_addr data type */
 #undef HAVE_STRUCT_IN6_ADDR
 
@@ -1335,6 +1410,9 @@
 /* Define to 1 if `pw_gecos' is a member of `struct passwd'. */
 #undef HAVE_STRUCT_PASSWD_PW_GECOS
 
+/* Define to 1 if `fd' is a member of `struct pollfd'. */
+#undef HAVE_STRUCT_POLLFD_FD
+
 /* define if you have struct sockaddr_in6 data type */
 #undef HAVE_STRUCT_SOCKADDR_IN6
 
@@ -1343,6 +1421,9 @@
 
 /* define if you have struct sockaddr_storage data type */
 #undef HAVE_STRUCT_SOCKADDR_STORAGE
+
+/* Define to 1 if `f_files' is a member of `struct statfs'. */
+#undef HAVE_STRUCT_STATFS_F_FILES
 
 /* Define to 1 if `f_flags' is a member of `struct statfs'. */
 #undef HAVE_STRUCT_STATFS_F_FLAGS
@@ -1356,14 +1437,11 @@
 /* Define to 1 if `st_mtime' is a member of `struct stat'. */
 #undef HAVE_STRUCT_STAT_ST_MTIME
 
-/* Define to 1 if the system has the type `struct timespec'. */
+/* define if you have struct timespec */
 #undef HAVE_STRUCT_TIMESPEC
 
 /* define if you have struct timeval */
 #undef HAVE_STRUCT_TIMEVAL
-
-/* Define to 1 if you have the `swap32' function. */
-#undef HAVE_SWAP32
 
 /* Define to 1 if you have the `sysconf' function. */
 #undef HAVE_SYSCONF
@@ -1379,6 +1457,9 @@
 
 /* Define to 1 if you have the <sys/bsdtty.h> header file. */
 #undef HAVE_SYS_BSDTTY_H
+
+/* Define to 1 if you have the <sys/byteorder.h> header file. */
+#undef HAVE_SYS_BYTEORDER_H
 
 /* Define to 1 if you have the <sys/capsicum.h> header file. */
 #undef HAVE_SYS_CAPSICUM_H
@@ -1410,11 +1491,17 @@
 /* Define if your system defines sys_nerr */
 #undef HAVE_SYS_NERR
 
+/* Define to 1 if you have the <sys/param.h> header file. */
+#undef HAVE_SYS_PARAM_H
+
 /* Define to 1 if you have the <sys/poll.h> header file. */
 #undef HAVE_SYS_POLL_H
 
 /* Define to 1 if you have the <sys/prctl.h> header file. */
 #undef HAVE_SYS_PRCTL_H
+
+/* Define to 1 if you have the <sys/procctl.h> header file. */
+#undef HAVE_SYS_PROCCTL_H
 
 /* Define to 1 if you have the <sys/pstat.h> header file. */
 #undef HAVE_SYS_PSTAT_H
@@ -1479,6 +1566,9 @@
 /* Define to 1 if you have the `time' function. */
 #undef HAVE_TIME
 
+/* Define to 1 if you have the `timegm' function. */
+#undef HAVE_TIMEGM
+
 /* Define to 1 if you have the <time.h> header file. */
 #undef HAVE_TIME_H
 
@@ -1523,6 +1613,9 @@
 
 /* Define to 1 if you have the <unistd.h> header file. */
 #undef HAVE_UNISTD_H
+
+/* Define to 1 if you have the `unlinkat' function. */
+#undef HAVE_UNLINKAT
 
 /* Define to 1 if you have the `unsetenv' function. */
 #undef HAVE_UNSETENV
@@ -1660,6 +1753,9 @@
    EOPNOTSUPP. */
 #undef LINK_OPNOTSUPP_ERRNO
 
+/* Lock all memory to protect sshd against Linux kcompactd */
+#undef LINUX_MEMLOCK_ONFAULT
+
 /* Adjust Linux out-of-memory killer */
 #undef LINUX_OOM_ADJUST
 
@@ -1684,7 +1780,10 @@
 /* Set this to your mail directory if you do not have _PATH_MAILDIR */
 #undef MAIL_DIRECTORY
 
-/* Need setpgrp to acquire controlling tty */
+/* Define if your compiler lacks __builtin_popcount */
+#undef MISSING_BUILTIN_POPCOUNT
+
+/* Need setpgrp to for controlling tty */
 #undef NEED_SETPGRP
 
 /* compiler does not accept __attribute__ on prototype args */
@@ -1692,6 +1791,9 @@
 
 /* compiler does not accept __attribute__ on return types */
 #undef NO_ATTRIBUTE_ON_RETURN_TYPE
+
+/* SA_RESTARTed signals do no interrupt select */
+#undef NO_SA_RESTART
 
 /* Define to disable UID restoration test */
 #undef NO_UID_RESTORATION_TEST
@@ -1705,6 +1807,9 @@
 /* OpenSSL has ECC */
 #undef OPENSSL_HAS_ECC
 
+/* libcrypto has ed25519 support */
+#undef OPENSSL_HAS_ED25519
+
 /* libcrypto has NID_X9_62_prime256v1 */
 #undef OPENSSL_HAS_NISTP256
 
@@ -1713,12 +1818,6 @@
 
 /* libcrypto has NID_secp521r1 */
 #undef OPENSSL_HAS_NISTP521
-
-/* libcrypto has EVP AES CTR */
-#undef OPENSSL_HAVE_EVPCTR
-
-/* libcrypto has EVP AES GCM */
-#undef OPENSSL_HAVE_EVPGCM
 
 /* libcrypto is missing AES 192 and 256 bit functions */
 #undef OPENSSL_LOBOTOMISED_AES
@@ -1757,6 +1856,9 @@
 /* System dirs owned by bin (uid 2) */
 #undef PLATFORM_SYS_DIR_UID
 
+/* need inet in pledge for setsockopt IP_TOS */
+#undef PLEDGE_EXTRA_INET
+
 /* Port number of PRNGD/EGD random number socket */
 #undef PRNGD_PORT
 
@@ -1775,9 +1877,6 @@
 /* no privsep sandboxing */
 #undef SANDBOX_NULL
 
-/* Sandbox using pledge(2) */
-#undef SANDBOX_PLEDGE
-
 /* Sandbox using setrlimit(2) */
 #undef SANDBOX_RLIMIT
 
@@ -1792,9 +1891,6 @@
 
 /* Sandbox using Solaris/Illumos privileges */
 #undef SANDBOX_SOLARIS
-
-/* Sandbox using systrace(4) */
-#undef SANDBOX_SYSTRACE
 
 /* Specify the system call convention in use */
 #undef SECCOMP_AUDIT_ARCH
@@ -1814,8 +1910,14 @@
 /* The size of `short int', as computed by sizeof. */
 #undef SIZEOF_SHORT_INT
 
+/* The size of `time_t', as computed by sizeof. */
+#undef SIZEOF_TIME_T
+
 /* Define as const if snprintf() can declare const char *fmt */
 #undef SNPRINTF_CONST
+
+/* sockaddr_in has sin_len */
+#undef SOCK_HAS_LEN
 
 /* Define to a Set Process Title type if your system is supported by
    bsd-setproctitle.c */
@@ -1857,7 +1959,9 @@
 /* Prepend the address family to IP tunnel traffic */
 #undef SSH_TUN_PREPEND_AF
 
-/* Define to 1 if you have the ANSI C header files. */
+/* Define to 1 if all of the C90 standard headers exist (not just the ones
+   required in a freestanding environment). This macro is provided for
+   backward compatibility; new code need not use it. */
 #undef STDC_HEADERS
 
 /* Define if you want a different $PATH for the superuser */
@@ -1865,6 +1969,9 @@
 
 /* syslog_r function is safe to use in in a signal handler */
 #undef SYSLOG_R_SAFE_IN_SIGHAND
+
+/* Have sshd notify systemd on start/reload */
+#undef SYSTEMD_NOTIFY
 
 /* Support routing domains using Linux VRF */
 #undef SYS_RDOMAIN_LINUX
@@ -1908,6 +2015,15 @@
 /* Define if you have Solaris projects */
 #undef USE_SOLARIS_PROJECTS
 
+/* Use libwtmpdb for sshd */
+#undef USE_WTMPDB
+
+/* compiler variable declarations after code */
+#undef VARIABLE_DECLARATION_AFTER_CODE
+
+/* compiler supports variable length arrays */
+#undef VARIABLE_LENGTH_ARRAYS
+
 /* Define if you shouldn't strip 'tty' from your ttyname in [uw]tmp */
 #undef WITH_ABBREV_NO_TTY
 
@@ -1933,6 +2049,9 @@
 /* Define if you want SELinux support. */
 #undef WITH_SELINUX
 
+/* Enable zlib */
+#undef WITH_ZLIB
+
 /* Define WORDS_BIGENDIAN to 1 if your processor stores words with the most
    significant byte first (like Motorola and SPARC, unlike Intel). */
 #if defined AC_APPLE_UNIVERSAL_BUILD
@@ -1947,11 +2066,6 @@
 
 /* Define if xauth is found in your path */
 #undef XAUTH_PATH
-
-/* Enable large inode numbers on Mac OS X 10.5.  */
-#ifndef _DARWIN_USE_64_BIT_INODE
-# define _DARWIN_USE_64_BIT_INODE 1
-#endif
 
 /* Number of bits in a file offset, on hosts where this is settable. */
 #undef _FILE_OFFSET_BITS
